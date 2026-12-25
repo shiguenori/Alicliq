@@ -17,7 +17,7 @@ A static AliExpress affiliate site. You edit **products.csv**; GitHub rebuilds a
 
 ## Adding a product
 
-1. In AliExpress Portals open **Link Generator** (Tracking ID: Abycliq), paste the product link and copy the tracking link.
+1. In AliExpress Portals open **Link Generator** (Tracking ID: shiguenori), paste the product link and copy the tracking link.
 2. Open `products.csv` on GitHub and press the pencil icon to edit.
 3. Add a line:
 
