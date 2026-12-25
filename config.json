@@ -1,9 +1,9 @@
 {
-  "site_name": "GadgetPick",
-  "tagline": "Handpicked phone accessories and home essentials from AliExpress",
+  "site_name": "Produtos Afiliados",
+  "tagline": "Cabos, carregadores, armazenamento, memória, ferramentas e gadgets para o dia a dia, selecionados da AliExpress",
   "tracking_id": "shiguenori",
   "base_url": "",
   "contact_email": "",
-  "price_note": "Current prices and availability are shown on AliExpress.",
-  "button_text": "Shop now"
+  "price_note": "Preços e disponibilidade atuais são mostrados na AliExpress.",
+  "button_text": "Ver na AliExpress"
 }
