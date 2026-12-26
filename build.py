@@ -149,7 +149,7 @@ def layout(cfg, title, desc, body, prefix, path):
             <span>&copy; {year} {site}. {esc(cfg.get('price_note', ''))}</span>
             <span>Affiliate disclosure: we earn a commission if you buy through our links, at no extra cost to you.</span>
             <span>As an AliExpress affiliate we earn from qualifying purchases. Product names and images belong to their respective owners.</span>
-            <span>Design by <a href="https://www.styleshout.com/">StyleShout</a></span>
+            <span>Design by <a href="https://www.styleshout.com/" target="_blank" rel="noopener">StyleShout</a></span>
         </div>
     </div></div>
     <div class="go-top"><a class="smoothscroll" title="Back to Top" href="#top"></a></div>
