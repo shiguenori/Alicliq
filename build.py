@@ -97,6 +97,7 @@ def layout(cfg, title, desc, body, prefix, path):
     year = datetime.datetime.now(datetime.timezone.utc).year
     cat_links = "".join(f'<li><a href="{prefix}category/{s}/">{esc(n)}</a></li>' for s, n in NAV_CATS)
     site = esc(cfg["site_name"])
+    home = prefix or "./"  # "" would resolve to the current URL and keep ?q=
     return f"""<!DOCTYPE html>
 <html class="no-js" lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -112,10 +113,10 @@ def layout(cfg, title, desc, body, prefix, path):
 <div id="preloader"><div id="loader" class="dots-fade"><div></div><div></div><div></div></div></div>
 <div id="top" class="s-wrap site-wrapper">
 <header class="s-header">
-    <div class="header__top"><div class="header__logo"><a class="site-logo" href="{prefix}"><img src="{prefix}theme/images/logo.svg" alt="{site}"></a></div></div>
+    <div class="header__top"><div class="header__logo"><a class="site-logo" href="{home}"><img src="{prefix}theme/images/logo.svg" alt="{site}"></a></div></div>
     <nav class="header__nav-wrap">
         <ul class="header__nav">
-            <li><a href="{prefix}">Home</a></li>
+            <li><a href="{home}">Home</a></li>
             <li class="has-children"><a href="#0">Categories</a><ul class="sub-menu">{cat_links}</ul></li>
             <li><a href="{prefix}about/">About</a></li>
             <li><a href="{prefix}disclosure/">Disclosure</a></li>
@@ -127,10 +128,10 @@ def layout(cfg, title, desc, body, prefix, path):
 </header>
 <div class="s-search">
     <div class="search-block">
-        <form role="search" method="get" class="search-form" action="#" onsubmit="return false">
+        <form role="search" method="get" class="search-form" action="{prefix}">
             <label>
                 <span class="hide-content">Search for:</span>
-                <input type="search" id="q" class="search-field" placeholder="Type Keywords" value="" name="s" title="Search for:" autocomplete="off">
+                <input type="search" id="q" class="search-field" placeholder="Type Keywords" value="" name="q" title="Search for:" autocomplete="off">
             </label>
             <input type="submit" class="search-submit" value="Search">
         </form>
@@ -224,6 +225,8 @@ def main():
 document.getElementById('q').addEventListener('input',function(e){
 var t=e.target.value.toLowerCase();
 document.querySelectorAll('.masonry__brick').forEach(function(c){c.style.display=c.dataset.s.indexOf(t)>-1?'':'none'});});
+var initial=new URLSearchParams(location.search).get('q');
+if(initial){var f=document.getElementById('q');f.value=initial;f.dispatchEvent(new Event('input'));}
 </script>"""
     body = (f'<div class="cats">{chips}</div><div class="masonry-wrap"><div class="masonry"><div class="grid-sizer"></div>{grid}</div></div>{script}')
     write("index.html", layout(cfg, cfg["site_name"], cfg["tagline"], body, "", "/"))
