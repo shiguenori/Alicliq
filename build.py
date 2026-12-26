@@ -18,6 +18,16 @@ DIST = ROOT / "dist"
 esc = html.escape
 BUTTON_TEXT = "Shop now on AliExpress"
 GUIDES = {}
+NAV_CATS = []  # (slug, name) pairs for the Categories menu, filled in main()
+# Social icons are commented out on purpose; uncomment the block in layout() to show them.
+SOCIAL_HTML = """<!--
+<ul class="header__social">
+    <li class="ss-facebook"><a href="https://facebook.com/"><span class="screen-reader-text">Facebook</span></a></li>
+    <li class="ss-twitter"><a href="#0"><span class="screen-reader-text">Twitter</span></a></li>
+    <li class="ss-dribbble"><a href="#0"><span class="screen-reader-text">Dribbble</span></a></li>
+    <li class="ss-pinterest"><a href="#0"><span class="screen-reader-text">Pinterest</span></a></li>
+</ul>
+-->"""
 
 
 def slugify(text):
@@ -60,38 +70,18 @@ def load_products():
 
 
 CSS = """
-:root{--bg:#f6f7f9;--card:#fff;--text:#1d2330;--muted:#667085;--brand:#e62e04;--line:#e4e7ec}
+:root{--bg:#f6f7f8;--card:#fff;--text:#000;--muted:#7e7e7e;--brand:#33998a;--line:#e4e7ec}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
-a{color:inherit}
 .wrap{max-width:1050px;margin:0 auto;padding:0 16px}
-header{background:var(--card);border-bottom:1px solid var(--line)}
-header .wrap{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;flex-wrap:wrap;gap:8px}
-.logo{font-weight:800;font-size:1.3rem;text-decoration:none;color:var(--brand)}
-nav a{margin-left:14px;text-decoration:none;color:var(--muted);font-size:.95rem}
-.notice{background:#fff7ed;border-bottom:1px solid #fed7aa;font-size:.82rem;padding:6px 0;color:#9a3412}
-.hero{padding:28px 0 8px}
-.hero h1{margin:0 0 6px;font-size:1.7rem}
-.hero p{margin:0;color:var(--muted)}
-#q{width:100%;padding:12px 14px;margin:16px 0;border:1px solid var(--line);border-radius:10px;font-size:1rem}
-.cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-.cats a{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.85rem;text-decoration:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;padding:12px 0 32px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
-.thumb{display:block;aspect-ratio:1/1;background:#eef0f4}
-.thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.ph{height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem}
-.body{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
-.body h3{margin:0;font-size:.98rem}
-.body h3 a{text-decoration:none}
-.cat{font-size:.75rem;color:var(--muted);text-decoration:none;text-transform:uppercase;letter-spacing:.04em}
-.price{font-weight:700}
-.btn{margin-top:auto;display:block;text-align:center;background:var(--brand);color:#fff;text-decoration:none;padding:10px;border-radius:8px;font-weight:600;font-size:.92rem}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 24px}
+.cats a{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.85rem;text-decoration:none;color:var(--text)}
+.ph{height:100%;min-height:200px;display:flex;align-items:center;justify-content:center;font-size:3rem;background:#eef0f4}
+.price{font-weight:700;font-size:1.4rem;margin:0 0 12px}
+.btn-wrap{margin-top:16px}
 .product{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:24px 0}
 .product .pic{background:#eef0f4;border-radius:12px;overflow:hidden;aspect-ratio:1/1}
 .product .pic img{width:100%;height:100%;object-fit:cover}
 .small{font-size:.82rem;color:var(--muted)}
-footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0;margin-top:20px;font-size:.85rem;color:var(--muted)}
 .guide h2{font-size:1rem;margin:14px 0 4px}
 .tips{margin:0;padding-left:1.2em}
 .why{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:14px 0}
@@ -105,22 +95,69 @@ def layout(cfg, title, desc, body, prefix, path):
     full_title = title if title == cfg["site_name"] else f"{title} | {cfg['site_name']}"
     canonical = f'<link rel="canonical" href="{esc(cfg["base_url"] + path)}">' if cfg["base_url"] else ""
     year = datetime.datetime.now(datetime.timezone.utc).year
-    return f"""<!doctype html>
-<html lang="en"><head>
+    cat_links = "".join(f'<li><a href="{prefix}category/{s}/">{esc(n)}</a></li>' for s, n in NAV_CATS)
+    site = esc(cfg["site_name"])
+    return f"""<!DOCTYPE html>
+<html class="no-js" lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(full_title)}</title>
 <meta name="description" content="{esc(desc)}">
 {canonical}
+<link rel="stylesheet" href="{prefix}theme/css/base.css">
+<link rel="stylesheet" href="{prefix}theme/css/vendor.css">
+<link rel="stylesheet" href="{prefix}theme/css/main.css">
 <link rel="stylesheet" href="{prefix}style.css">
+<script src="{prefix}theme/js/modernizr.js"></script>
 </head><body>
-<div class="notice"><div class="wrap">Affiliate disclosure: we earn a commission if you buy through our links, at no extra cost to you.</div></div>
-<header><div class="wrap"><a class="logo" href="{prefix}">{esc(cfg['site_name'])}</a>
-<nav><a href="{prefix}">Home</a><a href="{prefix}about/">About</a><a href="{prefix}disclosure/">Disclosure</a><a href="{prefix}privacy/">Privacy</a></nav></div></header>
-<main class="wrap">{body}</main>
-<footer><div class="wrap">
-<p>&copy; {year} {esc(cfg['site_name'])}. {esc(cfg.get('price_note', ''))}</p>
-<p>As an AliExpress affiliate we earn from qualifying purchases. Product names and images belong to their respective owners.</p>
-</div></footer>
+<div id="preloader"><div id="loader" class="dots-fade"><div></div><div></div><div></div></div></div>
+<div id="top" class="s-wrap site-wrapper">
+<header class="s-header">
+    <div class="header__top"><div class="header__logo"><a class="site-logo" href="{prefix}"><img src="{prefix}theme/images/logo.svg" alt="{site}"></a></div></div>
+    <nav class="header__nav-wrap">
+        <ul class="header__nav">
+            <li><a href="{prefix}">Home</a></li>
+            <li class="has-children"><a href="#0">Categories</a><ul class="sub-menu">{cat_links}</ul></li>
+            <li><a href="{prefix}about/">About</a></li>
+            <li><a href="{prefix}disclosure/">Disclosure</a></li>
+            <li><a href="{prefix}privacy/">Privacy</a></li>
+        </ul>
+        {SOCIAL_HTML}
+    </nav>
+    <a href="#0" class="header__menu-toggle"><span>Menu</span></a>
+</header>
+<div class="s-search">
+    <div class="search-block">
+        <form role="search" method="get" class="search-form" action="#" onsubmit="return false">
+            <label>
+                <span class="hide-content">Search for:</span>
+                <input type="search" id="q" class="search-field" placeholder="Type Keywords" value="" name="s" title="Search for:" autocomplete="off">
+            </label>
+            <input type="submit" class="search-submit" value="Search">
+        </form>
+        <a href="#0" title="Close Search" class="search-close">Close</a>
+    </div>
+    <a href="#0" class="search-trigger">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" style="fill:rgba(0, 0, 0, 1)"><path d="M10,18c1.846,0,3.543-0.635,4.897-1.688l4.396,4.396l1.414-1.414l-4.396-4.396C17.365,13.543,18,11.846,18,10 c0-4.411-3.589-8-8-8s-8,3.589-8,8S5.589,18,10,18z M10,4c3.309,0,6,2.691,6,6s-2.691,6-6,6s-6-2.691-6-6S6.691,4,10,4z"></path></svg>
+        <span>Search</span>
+    </a>
+    <span class="search-line"></span>
+</div>
+<div class="s-content">{body}</div>
+<footer class="s-footer">
+    <div class="row"><div class="column large-full footer__content">
+        <div class="footer__copyright">
+            <span>&copy; {year} {site}. {esc(cfg.get('price_note', ''))}</span>
+            <span>Affiliate disclosure: we earn a commission if you buy through our links, at no extra cost to you.</span>
+            <span>As an AliExpress affiliate we earn from qualifying purchases. Product names and images belong to their respective owners.</span>
+            <span>Design by <a href="https://www.styleshout.com/">StyleShout</a></span>
+        </div>
+    </div></div>
+    <div class="go-top"><a class="smoothscroll" title="Back to Top" href="#top"></a></div>
+</footer>
+</div>
+<script src="{prefix}theme/js/jquery-3.2.1.min.js"></script>
+<script src="{prefix}theme/js/plugins.js"></script>
+<script src="{prefix}theme/js/main.js"></script>
 </body></html>"""
 
 
@@ -128,11 +165,16 @@ def card(p, prefix):
     img = (f'<img src="{esc(p["image"])}" alt="{esc(p["title"])}" loading="lazy" referrerpolicy="no-referrer">'
            if p["image"] else '<div class="ph">&#128241;</div>')
     price = f'<span class="price">{esc(p["price"])}</span>' if p["price"] else ""
-    return f"""<article class="card" data-s="{esc((p['title'] + ' ' + p['category']).lower())}">
-<a class="thumb" href="{prefix}product/{p['slug']}/">{img}</a>
-<div class="body"><a class="cat" href="{prefix}category/{p['cslug']}/">{esc(p['category'])}</a>
-<h3><a href="{prefix}product/{p['slug']}/">{esc(p['title'])}</a></h3>{price}
-<a class="btn" href="{esc(p['link'])}" target="_blank" rel="sponsored nofollow noopener">{BUTTON_TEXT}</a></div></article>"""
+    return f"""<article class="masonry__brick entry format-standard" data-s="{esc((p['title'] + ' ' + p['category']).lower())}">
+<div class="entry__thumb"><a href="{prefix}product/{p['slug']}/" class="entry__thumb-link">{img}</a></div>
+<div class="entry__text">
+<div class="entry__header">
+<h2 class="entry__title"><a href="{prefix}product/{p['slug']}/">{esc(p['title'])}</a></h2>
+<div class="entry__meta"><span class="entry__meta-cat"><a href="{prefix}category/{p['cslug']}/">{esc(p['category'])}</a></span></div>
+</div>
+<div class="entry__excerpt">{price}</div>
+<div class="btn-wrap"><a class="btn btn--primary" href="{esc(p['link'])}" target="_blank" rel="sponsored nofollow noopener">{BUTTON_TEXT}</a></div>
+</div></article>"""
 
 
 def render_guide(name):
@@ -167,10 +209,13 @@ def main():
         shutil.rmtree(DIST)
     DIST.mkdir()
     write("style.css", CSS)
+    shutil.copytree(ROOT / "theme", DIST / "theme")
 
     cats = {}
     for p in products:
         cats.setdefault(p["cslug"], {"name": p["category"], "items": []})["items"].append(p)
+    global NAV_CATS
+    NAV_CATS = [(s, c["name"]) for s, c in cats.items()]
 
     # Home
     chips = "".join(f'<a href="category/{s}/">{esc(c["name"])} ({len(c["items"])})</a>' for s, c in cats.items())
@@ -178,24 +223,23 @@ def main():
     script = """<script>
 document.getElementById('q').addEventListener('input',function(e){
 var t=e.target.value.toLowerCase();
-document.querySelectorAll('.card').forEach(function(c){c.style.display=c.dataset.s.indexOf(t)>-1?'':'none'});});
+document.querySelectorAll('.masonry__brick').forEach(function(c){c.style.display=c.dataset.s.indexOf(t)>-1?'':'none'});});
 </script>"""
-    body = (f'<section class="hero"><h1>{esc(cfg["site_name"])}</h1><p>{esc(cfg["tagline"])}</p></section>'
-            f'<input id="q" type="search" placeholder="Search products..." aria-label="Search products">'
-            f'<div class="cats">{chips}</div><div class="grid">{grid}</div>{script}')
+    body = (f'<div class="cats">{chips}</div><div class="masonry-wrap"><div class="masonry"><div class="grid-sizer"></div>{grid}</div></div>{script}')
     write("index.html", layout(cfg, cfg["site_name"], cfg["tagline"], body, "", "/"))
 
     # Categories
     for s, c in cats.items():
         g = "".join(card(p, "../../") for p in c["items"])
-        b = f'<section class="hero"><h1>{esc(c["name"])}</h1></section>{render_guide(c["name"])}<div class="grid">{g}</div>'
+        b = (f'<header class="listing-header"><h1>{esc(c["name"])}</h1></header>{render_guide(c["name"])}'
+             f'<div class="masonry-wrap"><div class="masonry"><div class="grid-sizer"></div>{g}</div></div>')
         write(f"category/{s}/index.html",
               layout(cfg, c["name"], f"{c['name']} picks from {cfg['site_name']}", b, "../../", f"/category/{s}/"))
 
     # Products
     for p in products:
         related = [r for r in cats[p["cslug"]]["items"] if r["slug"] != p["slug"]][:3]
-        rel_html = ("<h2>More like this</h2><div class='grid'>" + "".join(card(r, "../../") for r in related) + "</div>") if related else ""
+        rel_html = ("<h2>More like this</h2><div class='masonry-wrap'><div class='masonry'><div class='grid-sizer'></div>" + "".join(card(r, "../../") for r in related) + "</div></div>") if related else ""
         img = (f'<img src="{esc(p["image"])}" alt="{esc(p["title"])}" referrerpolicy="no-referrer">'
                if p["image"] else '<div class="ph">&#128241;</div>')
         price = f'<p class="price">{esc(p["price"])}</p>' if p["price"] else ""
@@ -204,7 +248,7 @@ document.querySelectorAll('.card').forEach(function(c){c.style.display=c.dataset
         b = (f'<div class="product"><div class="pic">{img}</div><div>'
              f'<a class="cat" href="../../category/{p["cslug"]}/">{esc(p["category"])}</a>'
              f'<h1>{esc(p["title"])}</h1>{price}{desc}{best}{why_html(p)}'
-             f'<a class="btn" href="{esc(p["link"])}" target="_blank" rel="sponsored nofollow noopener">{BUTTON_TEXT}</a>'
+             f'<div class="btn-wrap"><a class="btn btn--primary" href="{esc(p["link"])}" target="_blank" rel="sponsored nofollow noopener">{BUTTON_TEXT}</a></div>'
              f'<p class="small">Prices and availability change. The final price is shown on AliExpress.</p></div></div>{rel_html}')
         write(f"product/{p['slug']}/index.html",
               layout(cfg, p["title"], p["description"] or p["title"], b, "../../", f"/product/{p['slug']}/"))
@@ -213,19 +257,21 @@ document.querySelectorAll('.card').forEach(function(c){c.style.display=c.dataset
     name = esc(cfg["site_name"])
     contact = f" Contact: {esc(cfg['contact_email'])}." if cfg.get("contact_email") else ""
     write("disclosure/index.html", layout(cfg, "Affiliate Disclosure", "Affiliate disclosure",
-          f'<div class="page"><h1>Affiliate Disclosure</h1><p>{name} participates in the AliExpress Affiliate Program. '
+          f'<div class="row content__page"><section class="column large-full entry format-standard"><div class="content__page-header"><h1 class="display-1">Affiliate Disclosure</h1></div><p>{name} participates in the AliExpress Affiliate Program. '
           f'When you click a product link and make a purchase, we may earn a commission at no extra cost to you. '
           f'This does not influence the price you pay. Prices and availability can change, so always check the final '
-          f'details on AliExpress.{contact}</p></div>', "../", "/disclosure/"))
+          f'details on AliExpress.{contact}</p></section></div>', "../", "/disclosure/"))
     write("privacy/index.html", layout(cfg, "Privacy Policy", "Privacy policy",
-          f'<div class="page"><h1>Privacy Policy</h1><p>{name} does not collect personal information and has no accounts or forms. '
+          f'<div class="row content__page"><section class="column large-full entry format-standard"><div class="content__page-header"><h1 class="display-1">Privacy Policy</h1></div><p>{name} does not collect personal information and has no accounts or forms. '
           f'When you click a link you are taken to AliExpress, which has its own privacy policy and may use cookies to credit '
-          f'referrals. If analytics or ads are added to this site later, this page will be updated.{contact}</p></div>', "../", "/privacy/"))
+          f'referrals. If analytics or ads are added to this site later, this page will be updated.{contact}</p></section></div>', "../", "/privacy/"))
 
     # SEO files
     write("about/index.html", layout(cfg, "About", f"About {cfg['site_name']}",
-          f'<div class="page"><h1>About {name}</h1>'
-          f'<p>{name} is a small independent site that collects popular phone and tech accessories from AliExpress: '
+          f'<div class="row content__page"><section class="column large-full entry format-standard">'
+          f'<div class="media-wrap"><div><img src="../theme/images/about/about-1000.jpg" alt=""></div></div>'
+          f'<div class="content__page-header"><h1 class="display-1">About {name}</h1></div>'
+          f'<p class="lead">{name} is a small independent site that collects popular phone and tech accessories from AliExpress: '
           f'chargers, cables, power banks, earbuds, smartwatches, creator gear, repair tools and a few home essentials.</p>'
           f'<h2>How we pick products</h2>'
           f'<p>We browse the AliExpress affiliate catalogue and prefer products with a lot of sales and a high share of positive feedback. '
@@ -235,7 +281,7 @@ document.querySelectorAll('.card').forEach(function(c){c.style.display=c.dataset
           f'We earn a small commission from AliExpress at no extra cost to you. We have not tested every product, '
           f'so read the reviews, check the seller rating and the delivery time on AliExpress before you order. '
           f'Prices and stock change often, and the final price is always the one shown on AliExpress.</p>'
-          f'<p>See our <a href="../disclosure/">affiliate disclosure</a> for more.{contact}</p></div>', "../", "/about/"))
+          f'<p>See our <a href="../disclosure/">affiliate disclosure</a> for more.{contact}</p></section></div>', "../", "/about/"))
 
     if cfg["base_url"]:
         urls = ["/", "/about/", "/disclosure/", "/privacy/"] + [f"/category/{s}/" for s in cats] + [f"/product/{p['slug']}/" for p in products]
